@@ -71,7 +71,7 @@ class Orbit:
 
 
 def simulate(L: int, alpha: float, D: float, i0: float, n: int, noise=None, w0=None) -> Orbit:
-    """Eine Bahn mit n Schritten ab x_0 = (i0, w0 ...) (Standard: Leitung leer, w0 = 0). `noise`: Feld e_0 ... e_{n-1}."""
+    """Eine Bahn mit n Schritten ab x_0 = (i0, w0 ...) (Standard: w0 = 0, unterwegs je Periode der mittlere Bedarf). `noise`: Feld e_0 ... e_{n-1}."""
     x = [float(i0)] + (list(w0) if w0 is not None else [0.0] * (L - 1))
     iv = np.empty(n + 1)
     uv = np.empty(n)
@@ -345,17 +345,17 @@ def normal_form_lyapunov(tl, dl, trs, dr, mu=1.0, n=60000, burn=3000, x0=(0.3, 0
 
 
 def condition_17(tl, dl, tr, dr) -> bool:
-    """Bedingung (17) des Aufsatzes: tau_L > 1 + delta_L und tau_R < 1 + delta_R (Randkollisionspaar, Fixpunkte nur für mu > 0)."""
+    """Bedingung (3) des Aufsatzes: tau_L > 1 + delta_L und tau_R < 1 + delta_R (Randkollisionspaar, Fixpunkte nur für mu > 0)."""
     return bool(tl > 1 + dl and tr < 1 + dr)
 
 
 def condition_18(tl, dl, tr, dr) -> bool:
-    """Bedingung (18): tau_L > 1 + delta_L und tau_R < -(1 + delta_R) (Gebiet, in dem der Aufsatz den Attraktor untersucht)."""
+    """Bedingung (4): tau_L > 1 + delta_L und tau_R < -(1 + delta_R) (Gebiet, in dem der Aufsatz den Attraktor untersucht)."""
     return bool(tl > 1 + dl and tr < -(1 + dr))
 
 
 def condition_19_value(tl, dl, tr, dr):
-    """Linke Seite von (19) (Stabilität des chaotischen Attraktors, > 0 verlangt); None, wenn die Eigenwerte der linken Matrix komplex sind.
+    """Linke Seite von (5) (Stabilität des chaotischen Attraktors, > 0 verlangt); None, wenn die Eigenwerte der linken Matrix komplex sind.
 
     delta_L tau_R l1 - delta_R l1 l2 + delta_R l2 - delta_L tau_R + tau_L delta_L - delta_L^2 - l2 delta_L mit den Eigenwerten l1 >= l2 der linken Matrix."""
     disc = tl * tl - 4 * dl
@@ -372,8 +372,8 @@ def condition_19(tl, dl, tr, dr) -> bool:
 
 
 def robust_chaos_region(tl, dl, tr, dr) -> bool:
-    """Gebiet des Aufsatzes für robustes Chaos: 1 > delta_L > 0, 1 > delta_R > 0, tau_R < -(1 + delta_R), tau_L > 2 sqrt(delta_L) und (19)."""
-    return bool(0 < dl < 1 and 0 < dr < 1 and condition_18(tl, dl, tr, dr) and tl > 2 * math.sqrt(dl) and condition_19(tl, dl, tr, dr))
+    """Gebiet des Aufsatzes für robustes Chaos: 1 > delta_L > 0, 1 > delta_R > 0, tau_R < -(1 + delta_R), tau_L > 2 sqrt(delta_L) und (5)."""
+    return bool(0 < dl < 1 and 0 < dr < 1 and tr < -(1 + dr) and tl > 2 * math.sqrt(dl) and condition_19(tl, dl, tr, dr))
 
 
 # --- Zyklen: Zweierpotenz-Falle ----------------------------------------------------------------------------------------------------

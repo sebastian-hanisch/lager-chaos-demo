@@ -110,7 +110,7 @@ def test_verdict_nf_success_only_if_every_condition_point_is_chaotic_without_win
     kind, text = ev.verdict_nf(a)
     assert kind == "success" and "202 chaotisch" in text and "0 mit Fenster" in text and "98 unbeschränkt" in text and "in 202 Punkten, davon chaotisch 202" in text
     assert ev.verdict_nf({**a, "n_pos_chaotic": 200})[0] == "info"
-    assert ev.verdict_nf({**a, "n_pos": 0, "n_pos_chaotic": 0})[0] == "info"       # keine Punkte mit (19): nichts bestätigt
+    assert ev.verdict_nf({**a, "n_pos": 0, "n_pos_chaotic": 0})[0] == "info"       # keine Punkte mit (5): nichts bestätigt
 
 
 def _pow(ka, kb, mult=None, exact=None, n=6):

@@ -118,9 +118,9 @@ def test_count_runs_and_chaotic_ranges_on_a_small_row():
 
 
 def test_conditions_by_hand():
-    # (17), (18) an Zahlen: tau_L = 1,9 > 1 + 0,5; tau_R = -2 < 1 + 0,5 und < -(1 + 0,5)
+    # (3), (4) an Zahlen: tau_L = 1,9 > 1 + 0,5; tau_R = -2 < 1 + 0,5 und < -(1 + 0,5)
     assert K.condition_17(1.9, 0.5, -2.0, 0.5) and K.condition_18(1.9, 0.5, -2.0, 0.5)
-    assert K.condition_17(1.9, 0.5, 0.0, 0.5) and not K.condition_18(1.9, 0.5, 0.0, 0.5)   # tau_R = 0: (17) ja, (18) nein
+    assert K.condition_17(1.9, 0.5, 0.0, 0.5) and not K.condition_18(1.9, 0.5, 0.0, 0.5)   # tau_R = 0: (3) ja, (4) nein
     assert not K.condition_17(1.0, 0.0, 1.0, 0.5) and not K.condition_17(1.4, 0.5, -2.0, 0.5)  # 1 > 1 falsch; 1,4 > 1,5 falsch
 
 
@@ -135,6 +135,13 @@ def test_robust_region_requires_delta_inside_the_open_unit_interval():
     assert K.robust_chaos_region(1.7, 0.3, -1.8, 0.05)
     assert not K.robust_chaos_region(1.7, 0.3, -1.8, 0.0)         # delta_R = 0: außerhalb des Gebiets
     assert not K.robust_chaos_region(1.7, 0.3, -1.0, 0.05)        # tau_R nicht < -(1 + delta_R)
+
+
+def test_robust_region_reaches_down_to_two_root_delta_L():
+    """Aufsatz: das Gebiet reicht bis tau_L > 2 sqrt(delta_L), also auch unter 1 + delta_L. 2 sqrt(0,3) = 1,095 < 1,2 < 1,3."""
+    assert K.robust_chaos_region(1.2, 0.3, -1.2, 0.05)
+    assert K.normal_form_lyapunov(1.2, 0.3, [-1.2], 0.05, n=20000)[0] > K.LAMBDA_SCHWELLE
+    assert not K.robust_chaos_region(1.05, 0.3, -1.2, 0.05)       # tau_L unter 2 sqrt(delta_L)
 
 
 def test_peak_points_on_a_hand_series():

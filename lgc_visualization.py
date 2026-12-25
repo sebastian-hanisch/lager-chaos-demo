@@ -112,9 +112,9 @@ def build_nf(a: dict):
     trs, lam, pos = a["trs"], a["lam"], a["pos"]
     ok = ~np.isnan(lam)
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=np.round(trs[ok & pos], 4), y=np.round(lam[ok & pos], 4), mode="markers", marker=dict(size=4, color=C.COLOR_CHAOS), name="(19) erfüllt",
+    fig.add_trace(go.Scatter(x=np.round(trs[ok & pos], 4), y=np.round(lam[ok & pos], 4), mode="markers", marker=dict(size=4, color=C.COLOR_CHAOS), name="(5) erfüllt",
                              hovertemplate="τ_R = %{x:.3f}: λ = %{y:.3f}<extra></extra>"))
-    fig.add_trace(go.Scatter(x=np.round(trs[ok & ~pos], 4), y=np.round(lam[ok & ~pos], 4), mode="markers", marker=dict(size=4, color=C.COLOR_LINE), name="(19) nicht erfüllt",
+    fig.add_trace(go.Scatter(x=np.round(trs[ok & ~pos], 4), y=np.round(lam[ok & ~pos], 4), mode="markers", marker=dict(size=4, color=C.COLOR_LINE), name="(5) nicht erfüllt",
                              hovertemplate="τ_R = %{x:.3f}: λ = %{y:.3f}<extra></extra>"))
     div = ~ok
     if div.any():

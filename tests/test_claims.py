@@ -68,6 +68,11 @@ def test_chaotic_ranges_of_L3(grids):
     for (lo, hi), (elo, ehi) in zip(r, ((1.007, 1.157), (1.337, 1.357), (1.677, 2.397))):
         _near(lo, elo, 0.002)
         _near(hi, ehi, 0.002)
+    a, lam = grids[3]["alphas"], grids[3]["res"].lam
+    win = (lam < -K.LAMBDA_SCHWELLE) & (a > K.alpha_crit(3) * K.OBERHALB)
+    between, below = win & (a > r[0][0]) & (a < r[-1][1]), win & (a < r[0][0])
+    for got, want in ((win.sum(), 131), (between.sum(), 82), (below.sum(), 49)):     # README: 131 Fensterpunkte, davon 82 zwischen den Bereichen
+        assert abs(int(got) - want) <= 2
 
 
 def test_L2_has_periodic_windows(grids):
@@ -239,7 +244,7 @@ def test_L2_store_violates_conditions_17_18_and_the_region_in_both_readings(alph
         assert not x["c17"] and not x["c18"] and not x["region"], (alpha, x["name"])
     mirrored = E.lager_nf_analysis(alpha, 10.0, 0.5, 200)["lese"][1]
     assert (mirrored["tl"], mirrored["dl"], mirrored["tr"], mirrored["dr"]) == (1.0, 0.0, 1.0, alpha)
-    assert not 1.0 > 1.0 + 0.0                                              # (17) scheitert gespiegelt an der Gleichheit 1 > 1 + 0
+    assert not 1.0 > 1.0 + 0.0                                              # (3) scheitert gespiegelt an der Gleichheit 1 > 1 + 0
 
 
 # --- M6: Positivkontrolle der Normalform ------------------------------------------------------------------------------------------------------
@@ -256,7 +261,7 @@ def test_normal_form_positive_control_367_of_367():
         total_pos += a["n_pos"]
         total_pos_ch += a["n_pos_chaotic"]
         if (tl, dl, dr) != (1.9, 0.5, 0.5):
-            assert a["n_nonpos_chaotic"] == 0 and a["n_nonpos_diverged"] == a["n_diverged"]          # (19) <= 0: alle unbeschränkt
+            assert a["n_nonpos_chaotic"] == 0 and a["n_nonpos_diverged"] == a["n_diverged"]          # (5) <= 0: alle unbeschränkt
     assert total_pos == 367 and total_pos_ch == 367
     lam = E.nf_analysis(1.7, 0.3, 0.05, -1.8)
     chaotic_pos = lam["lam"][lam["pos"] & (lam["lam"] > K.LAMBDA_SCHWELLE)]
@@ -272,10 +277,10 @@ def test_normal_form_contrast_with_condition_18_violated():
 
 
 def test_source_conditions_are_evaluated_at_the_paper_example_sets():
-    """(1,9; 0,5; 0,5) und (1,7; 0,3; 0,05): tau_L > 2 sqrt(delta_L) und (17), (18) für tau_R < -(1 + delta_R) gelten; (19) kippt beim ersten Satz bei tau_R = -1,54 von positiv zu negativ."""
+    """(1,9; 0,5; 0,5) und (1,7; 0,3; 0,05): tau_L > 2 sqrt(delta_L) und (3), (4) für tau_R < -(1 + delta_R) gelten; (5) kippt beim ersten Satz bei tau_R = -1,54 von positiv zu negativ."""
     assert 1.9 > 2 * math.sqrt(0.5) and 1.7 > 2 * math.sqrt(0.3)
     assert K.robust_chaos_region(1.7, 0.3, -1.8, 0.05) and K.robust_chaos_region(1.9, 0.5, -1.52, 0.5)
-    assert not K.robust_chaos_region(1.9, 0.5, -1.55, 0.5) and not K.robust_chaos_region(1.9, 0.5, -1.8, 0.5)     # dort (19) <= 0: unbeschränkt
+    assert not K.robust_chaos_region(1.9, 0.5, -1.55, 0.5) and not K.robust_chaos_region(1.9, 0.5, -1.8, 0.5)     # dort (5) <= 0: unbeschränkt
 
 
 # --- M7: Zweierpotenz-Falle --------------------------------------------------------------------------------------------------------------

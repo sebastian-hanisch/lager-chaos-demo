@@ -6,7 +6,7 @@ Orakel:
  3. Ungeklemmt (D sehr groß) gleicht der Exponent dem Betrag des Spektralradius der Zustandsmatrix (numpy.linalg.eigvals): ln rho.
  4. Das Lager mit L = 2 gegen seine Normalform (x = i - D/alpha, y = w + D) auf 1e-12 über 2000 Schritte.
  5. alpha_krit gegen numpy.linalg.eigvals der Zustandsmatrix für L = 1 bis 12.
- 6. Normalform der Randkollision: Exponent gegen QR-Produkt; (19) im Sonderfall delta_L = delta_R gegen die im Aufsatz angegebene verkürzte Form.
+ 6. Normalform der Randkollision: Exponent gegen QR-Produkt; (5) im Sonderfall delta_L = delta_R gegen die im Aufsatz angegebene verkürzte Form.
  7. Brent-Zyklussuche gegen eine Zählung mit Wörterbuch (kleine Abbildungen und das Lager).
  8. SplitMix64: Referenzwerte, Feld gegen Klasse.
 Gegenprobe für Absolutaussagen (ORACLE-PLAYBOOK §6): die Aussage „im Bereich [1,677; 2,397] zeigt L = 3 kein Fenster“ gegen 6000 Läufe mit zufälligen alpha und Anfangszuständen und
@@ -136,7 +136,7 @@ def test_normal_form_exponent_agrees_with_the_qr_product():
 
 
 def test_condition_19_reduces_to_the_short_form_of_the_paper_for_equal_determinants():
-    """Im Aufsatz: für delta_L = delta_R = delta gilt (19) in der Form tau_R l1 - l1 l2 + tau_L - tau_R - delta > 0 (Eigenwerte der linken Matrix, l1 >= l2).
+    """Im Aufsatz: für delta_L = delta_R = delta gilt (5) in der Form tau_R l1 - l1 l2 + tau_L - tau_R - delta > 0 (Eigenwerte der linken Matrix, l1 >= l2).
     Ausklammern von delta aus der vollen Fassung ergibt: volle linke Seite = delta mal verkürzte linke Seite (hier an 200 Zufallspunkten geprüft)."""
     rng = np.random.default_rng(3)
     n_checked = 0

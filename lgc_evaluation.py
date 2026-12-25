@@ -55,7 +55,7 @@ def pct(x: float, nd: int = 1) -> str:
 # --- Abschnitt Bahn --------------------------------------------------------------------------------------------------------------------
 
 def orbit_analysis(L: int, alpha: float, D: float, i0r: float) -> dict:
-    """Bahn ab dem Startbestand i0r * D (Leitung leer): Anfangsstück für die Anzeige, Kennzahlen aus 6000 + 6000 Perioden, Zyklussuche."""
+    """Bahn ab dem Startbestand i0r * D (u = 0: unterwegs je Periode der mittlere Bedarf): Anfangsstück für die Anzeige, Kennzahlen aus 6000 + 6000 Perioden, Zyklussuche."""
     i0 = i0r * D
     orb = K.simulate(L, alpha, D, i0, K.BURN + 5000)
     summ = K.orbit_summary(L, alpha, D, i0)
@@ -225,7 +225,7 @@ def verdict_lager_nf(a: dict) -> tuple[str, str]:
     kopf = (f"L = 2, α = {de(a['alpha'])}: Normalform ja (größte Abweichung der Bahnen {a['dev']:.1e} über {a['steps']} Perioden"
             f"{'; bei positivem Exponenten verstärkt sich der Rundungsunterschied' if a.get('lam', 0.0) > K.LAMBDA_SCHWELLE else ''})")
     if alle_falsch:
-        return "info", kopf + ", Bedingungen (17) und (18) und das Gebiet des Aufsatzes nein (in beiden Lesarten verletzt; auf der rechten Seite gilt δ = 0 statt δ > 0 und τ = +1 statt τ < −1)."
+        return "info", kopf + ", Bedingungen (3) und (4) und das Gebiet des Aufsatzes nein (in beiden Lesarten verletzt; eine Seite hat δ = 0 statt δ > 0, und auf keiner Seite ist τ < −1)."
     return "success", kopf + ", Bedingungen des Aufsatzes erfüllt."
 
 
@@ -246,7 +246,7 @@ def nf_analysis(tl: float, dl: float, dr: float, tr: float, n: int = 60000) -> d
 
 def verdict_nf(a: dict) -> tuple[str, str]:
     kopf = (f"τ_L = {de(a['tl'])}, δ_L = {de(a['dl'])}, δ_R = {de(a['dr'])}, 300 Werte von τ_R unterhalb −(1 + δ_R): {a['n_chaotic']} chaotisch, "
-            f"{a['n_window']} mit Fenster (Exponent unter −{de(K.LAMBDA_SCHWELLE, 3)}), {a['n_diverged']} unbeschränkt; Bedingung (19) gilt in {a['n_pos']} Punkten, davon chaotisch {a['n_pos_chaotic']}, mit Fenster {a['n_pos_window']}.")
+            f"{a['n_window']} mit Fenster (Exponent unter −{de(K.LAMBDA_SCHWELLE, 3)}), {a['n_diverged']} unbeschränkt; Bedingung (5) gilt in {a['n_pos']} Punkten, davon chaotisch {a['n_pos_chaotic']}, mit Fenster {a['n_pos_window']}.")
     return ("success" if a["n_pos"] and a["n_pos_chaotic"] == a["n_pos"] and a["n_pos_window"] == 0 else "info"), kopf
 
 

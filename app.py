@@ -109,7 +109,7 @@ with st.sidebar:
     ak = K.alpha_crit(int(L))
     st.caption(f"Grenze α_krit = {de(ak, 3)}; α ist das {de(alpha / ak)}fache davon.")
     D = st.slider("Mittlerer Bedarf D je Periode", *bounds("D_slider"), key="D_slider", help="Skala des Modells: Zustand und Spannweite wachsen mit D, der Exponent nicht.")
-    i0 = st.slider("Startbestand i₀ (Vielfache von D)", *bounds("i0_slider"), step=C.I0_STEP, key="i0_slider", help="Startbestand der Bahn im Ergebnis; die Leitung ist am Anfang leer.")
+    i0 = st.slider("Startbestand i₀ (Vielfache von D)", *bounds("i0_slider"), step=C.I0_STEP, key="i0_slider", help="Startbestand der Bahn im Ergebnis; unterwegs ist am Anfang je Periode genau der mittlere Bedarf D (u = 0).")
     st.markdown("**Zufall**")
     seed = st.number_input("Zufalls-Seed", *bounds("seed_input"), key="seed_input", step=1, help="Gilt für das Bedarfsrauschen und die gestreuten Startwerte der Zweierpotenz-Falle.")
     st.button("🎲 Neuer Zufalls-Seed", width="stretch", on_click=randomize_seed)
@@ -156,7 +156,7 @@ tab_grid, tab_hor, tab_noise, tab_rand, tab_pow = st.tabs(["📈 Chaos-Gitter ü
 
 with tab_grid:
     st.markdown(
-        "Jeder Punkt ist eine eigene Bahn mit festem α (6000 Einschwing-, 6000 Messschritte, Startbestand 0,05 D, Leitung leer). Oben die Spitzen des Bestands (wie ein Bifurkationsbild), "
+        "Jeder Punkt ist eine eigene Bahn mit festem α (6000 Einschwing-, 6000 Messschritte, Startbestand 0,05 D, unterwegs je Periode der mittlere Bedarf, u = 0). Oben die Spitzen des Bestands (wie ein Bifurkationsbild), "
         "unten der größte Exponent mit **zwei Verfahren**: Benettin (Tangentialvektor, Linie) und Zweibahn (Abstand zweier Bahnen, Punkte). Rot hinterlegt: Bereiche, in denen jeder Gitterpunkt chaotisch ist."
     )
     st.plotly_chart(build_grid(g, float(alpha)), width="stretch", key="grid_chart")
@@ -195,11 +195,11 @@ with tab_rand:
     st.markdown(
         "**Randkollision** heißt: eine stückweise lineare Abbildung verändert ihre Dynamik, wenn ein Fixpunkt die Knickgrenze erreicht. Banerjee, Yorke und Grebogi (PRL 80, 1998, S. 3049) geben für eine Normalform "
         "Bedingungen an, unter denen **robustes Chaos** (Umgebung im Parameterraum ohne periodische Attraktoren und ohne koexistierende Attraktoren) auftritt. Das Lager mit L = 2 ist genau eine solche Normalform. "
-        "*Die Bedingungen (17) bis (19) wurden gegen den LaTeX-Quelltext der ar5iv-Fassung (arXiv chao-dyn/9803001) gelesen, nicht gegen das PDF.*"
+        "*Die Nummern der Bedingungen (3) bis (5) folgen der arXiv-Fassung des Aufsatzes (chao-dyn/9803001).*"
     )
     st.markdown("**(a) Das Lager mit L = 2 als Normalform** (α und D aus der Seitenleiste; die Lieferzeit ist hier fest 2)")
     ln = _lager_nf(float(alpha), D, float(i0))
-    rows = ["| Lesart | τ_L | δ_L | τ_R | δ_R | (17) | (18) | (19) links | Gebiet des Aufsatzes |", "|---|---|---|---|---|---|---|---|---|"]
+    rows = ["| Lesart | τ_L | δ_L | τ_R | δ_R | (3) | (4) | (5) links | Gebiet des Aufsatzes |", "|---|---|---|---|---|---|---|---|---|"]
     for x in ln["lese"]:
         c19 = "komplexe Eigenwerte" if x["c19"] is None else de(x["c19"], 3)
         rows.append(f"| {x['name']} | {de(x['tl'], 2)} | {de(x['dl'], 2)} | {de(x['tr'], 2)} | {de(x['dr'], 2)} | {'ja' if x['c17'] else 'nein'} | {'ja' if x['c18'] else 'nein'} | {c19} | {'ja' if x['region'] else 'nein'} |")
@@ -223,8 +223,8 @@ with tab_rand:
     pt = nfa["point"]
     c19 = "komplexe Eigenwerte" if pt["c19"] is None else de(pt["c19"], 3)
     st.markdown(
-        f"**Eingestellter Punkt** (τ_L, δ_L, τ_R, δ_R) = ({de(tl)}, {de(dl)}, {de(tr)}, {de(dr)}): (17) {'ja' if pt['c17'] else 'nein'}, (18) {'ja' if pt['c18'] else 'nein'}, "
-        f"(19) links {c19} ({'> 0' if pt['c19'] is not None and pt['c19'] > 0 else 'nicht > 0'}), Gebiet für robustes Chaos {'ja' if pt['region'] else 'nein'}; Exponent dort "
+        f"**Eingestellter Punkt** (τ_L, δ_L, τ_R, δ_R) = ({de(tl)}, {de(dl)}, {de(tr)}, {de(dr)}): (3) {'ja' if pt['c17'] else 'nein'}, (4) {'ja' if pt['c18'] else 'nein'}, "
+        f"(5) links {c19} ({'> 0' if pt['c19'] is not None and pt['c19'] > 0 else 'nicht > 0'}), Gebiet für robustes Chaos {'ja' if pt['region'] else 'nein'}; Exponent dort "
         + (de(nfa["lam_pt"], 3, True) if nfa["lam_pt"] == nfa["lam_pt"] else "unbeschränkt")
         + " je Periode (60000 Schritte)."
     )
@@ -277,6 +277,7 @@ st.markdown(
 | Annahme | Was passiert, wenn sie verletzt ist | Gemessen |
 |---|---|---|
 | **Konstanter Bedarf** | Mit Rauschen bleibt das Chaos (Abschnitt Rauschen), aber der Exponent entlang der Rauschfolge ist nicht der über alle Folgen | Reiter Rauschen |
+| **Bestand darf unter null fallen (Rückstand)** | Mit verlorenen Verkäufen statt Rückstand wäre es ein anderes Modell mit einem zweiten Knick | nicht gemessen |
 | **Kein Leitungsgewicht (β = 0)** | Wer die bestellte Ware mitzählt, verschiebt die Grenze α_krit; die Demo misst nur β = 0 | nicht gemessen |
 | **Gitterpunkte statt aller α** | Fenster, die schmaler als der Gitterabstand sind, bleiben unsichtbar | Reiter Chaos-Gitter |
 | **Startwert und Messdauer** | Wenige Punkte hängen am Startwert (Koexistenz); λ nahe 0,003 braucht längere Messdauer | README |
@@ -323,15 +324,15 @@ $$G(x, y) = \begin{cases} (\tau_L x + y + \mu,\; -\delta_L x) & x \le 0 \\ (\tau
 
 Für das Lager gilt $\tau_L = \tau_R = 1$, $\delta_L = \alpha$, $\delta_R = 0$, $\mu = -D$. Bedingungen aus Banerjee, Yorke, Grebogi (1998), mit den Eigenwerten $\lambda_1^L \ge \lambda_2^L$ der linken Matrix:
 
-$$\text{(17)}\quad \tau_L > 1 + \delta_L \;\text{ und }\; \tau_R < 1 + \delta_R$$
+$$\text{(3)}\quad \tau_L > 1 + \delta_L \;\text{ und }\; \tau_R < 1 + \delta_R$$
 
-$$\text{(18)}\quad \tau_L > 1 + \delta_L \;\text{ und }\; \tau_R < -(1 + \delta_R)$$
+$$\text{(4)}\quad \tau_L > 1 + \delta_L \;\text{ und }\; \tau_R < -(1 + \delta_R)$$
 
-$$\text{(19)}\quad \delta_L \tau_R \lambda_1^L - \delta_R \lambda_1^L \lambda_2^L + \delta_R \lambda_2^L - \delta_L \tau_R + \tau_L \delta_L - \delta_L^2 - \lambda_2^L \delta_L > 0$$
+$$\text{(5)}\quad \delta_L \tau_R \lambda_1^L - \delta_R \lambda_1^L \lambda_2^L + \delta_R \lambda_2^L - \delta_L \tau_R + \tau_L \delta_L - \delta_L^2 - \lambda_2^L \delta_L > 0$$
 
-Robustes Chaos nach dem Aufsatz: $1 > \delta_L > 0$, $1 > \delta_R > 0$, $\tau_R < -(1+\delta_R)$, $\tau_L > 2\sqrt{\delta_L}$ und (19). Die Gleichungen des Lagers selbst sind vollständig; für (17) bis (19) und das Gebiet gilt der Wortlaut der Quelle (nur die Gleichungen, nicht ihr Beweis).
+Robustes Chaos nach dem Aufsatz: $1 > \delta_L > 0$, $1 > \delta_R > 0$, $\tau_R < -(1+\delta_R)$, $\tau_L > 2\sqrt{\delta_L}$ und (5). Bei sehr kleinen Determinanten können laut Aufsatz auch für $\tau_L > 2\sqrt{\delta_L}$ periodische Fenster auftreten. Übernommen sind hier die Formeln, nicht die geometrische Begründung des Aufsatzes.
 
-**Literatur.** Banerjee, S., Yorke, J. A., Grebogi, C.: Robust Chaos. Physical Review Letters 80 (1998), 3049 (Formeln aus der ar5iv-Fassung, arXiv chao-dyn/9803001). Chaos in Lagermodellen ist in der Fachliteratur beschrieben (Mosekilde und Larsen 1988; Sterman 1988); diese Arbeiten wurden hier **nicht gelesen**, nur als Verzeichniseinträge gefunden; ob sie dieses Modell betreffen, ist offen.
+**Literatur.** Banerjee, S., Yorke, J. A., Grebogi, C.: Robust Chaos. Physical Review Letters 80 (1998), 3049 (gelesen in der arXiv-Fassung chao-dyn/9803001).
         """
     )
 

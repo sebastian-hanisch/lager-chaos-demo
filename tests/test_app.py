@@ -110,4 +110,4 @@ def test_hand_preset_shows_the_first_clamp_in_period_6_and_the_two_period_normal
     at = _fresh_app()
     texts = _texts(at)
     assert "Erster Klemmschritt bei t = 6." in texts
-    assert "Normalform ja" in texts and "Bedingungen (17) und (18) und das Gebiet des Aufsatzes nein" in texts
+    assert "Normalform ja" in texts and "Bedingungen (3) und (4) und das Gebiet des Aufsatzes nein" in texts
