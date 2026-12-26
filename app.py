@@ -85,6 +85,19 @@ Weiter unten: **❓ Kernfragen**, die Reiter **🔬 Experimente** (Gitter über 
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/lager-chaos-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Ein Lager bestellt in jeder Periode nach derselben Regel nach: so viel, wie im Mittel verbraucht wird, und dazu das, was zum Soll fehlt, mal einem festen Faktor (bei Überschuss wird entsprechend weniger bestellt). Die Ware kommt erst später an, und weniger als nichts kann man nicht bestellen. Wird zu heftig nachbestellt, schaukelt sich der Bestand auf. Das Verbot negativer Bestellungen fängt das Aufschaukeln ab, kann aber ein unregelmäßiges Auf und Ab erzeugen, in dem winzige Unterschiede am Anfang stark wachsen, obwohl nirgends Zufall im Spiel ist. Fachleute nennen das **Chaos**.
+
+Die Demo rechnet nach, bei welchen Einstellungen das geschieht, wo wieder ein fester Rhythmus entsteht und welche Zahlen nur am Rechner liegen. Es ist ein vereinfachtes Modell mit einem Lager.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/lager-chaos-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktioniert das Lagermodell", expanded=True):
     st.markdown(
         """
@@ -289,6 +302,24 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/lager-chaos-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind die Lieferzeit $L$, die Anpassung $\alpha$ und der mittlere Bedarf $D$; gesucht ist, ob der Bestand periodisch schwingt oder chaotisch, gemessen am größten Lyapunov-Exponenten $\lambda$ je Periode.
+
+| Symbol | Bedeutung |
+|---|---|
+| $i_t$ | Bestand minus Soll in Periode $t$ |
+| $u_t$ | Bestellung minus mittlerer Bedarf $D$ |
+| $L$ | Lieferzeit in Perioden; der Zustand hat die Dimension $L$ |
+| $\alpha$ | Anpassung der Bestellregel |
+| $x_t$ | Zustand $(i_t, u_{t-1}, \dots, u_{t-L+1})$ |
+| $\lambda$ | größter Lyapunov-Exponent je Periode |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/lager-chaos-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Lesehilfe.** Gegeben sind die Lieferzeit $L$, die Anpassung $\alpha$ und der mittlere Bedarf $D$; gesucht ist, ob der Bestand periodisch schwingt oder chaotisch, gemessen am größten Lyapunov-Exponenten $\lambda$ je Periode.
